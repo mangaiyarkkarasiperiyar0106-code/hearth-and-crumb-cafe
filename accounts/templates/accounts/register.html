@@ -1,0 +1,57 @@
+{% extends 'cafe/base.html' %}
+{% load static %}
+
+{% block title %}Create Account — HEARTH &amp; CRUMB{% endblock %}
+
+{% block content %}
+<section class="auth-section cream-grain">
+    <div class="auth-card">
+        <div class="auth-logo-wrap">
+            <span class="brand-mark" style="width:52px; height:52px;" aria-hidden="true">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 11h11v4.5A4.5 4.5 0 0 1 11.5 20h-2A4.5 4.5 0 0 1 5 15.5V11z"/>
+                    <path d="M16 12h2a2.2 2.2 0 0 1 0 4.4h-2"/>
+                    <path d="M4 20h15"/>
+                </svg>
+            </span>
+        </div>
+        <h2>Join Hearth &amp; Crumb</h2>
+        <p class="auth-subtitle">Create your member account for faster checkout and complete order history.</p>
+
+        {% if messages %}
+            {% for message in messages %}
+                <p class="msg {{ message.tags }}">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST" action="{% url 'register' %}" onsubmit="return validateRegisterForm()">
+            {% csrf_token %}
+            <div class="field">
+                <label for="reg-username">Username</label>
+                <input type="text" name="username" id="reg-username" placeholder="Choose a username" required>
+            </div>
+            <div class="field">
+                <label for="reg-email">Email</label>
+                <input type="email" name="email" id="reg-email" placeholder="Enter email" required>
+            </div>
+            <div class="field">
+                <label for="reg-password">Password</label>
+                <input type="password" name="password" id="reg-password" placeholder="At least 6 characters" required>
+            </div>
+            <div class="field">
+                <label for="reg-confirm">Confirm Password</label>
+                <input type="password" name="confirm_password" id="reg-confirm" placeholder="Re-enter password" required>
+                <label class="show-pass">
+                    <input type="checkbox" onclick="togglePassword('reg-password'); togglePassword('reg-confirm')"> Show Passwords
+                </label>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block mt-2">Create Account</button>
+        </form>
+
+        <p style="text-align:center; font-size:0.88rem; margin-top:20px; margin-bottom:0;">
+            Already have an account? <a href="{% url 'login' %}" style="color:var(--caramel-deep); font-weight:600;">Login here</a>
+        </p>
+    </div>
+</section>
+<script src="{% static 'accounts/script.js' %}"></script>
+{% endblock %}

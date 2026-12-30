@@ -1,0 +1,90 @@
+{% extends 'cafe/base.html' %}
+{% load static %}
+
+{% block title %}Location &amp; Hours — HEARTH &amp; CRUMB{% endblock %}
+
+{% block content %}
+<section class="page-banner wood-texture">
+    <div class="container">
+        <span class="eyebrow light">Find Us</span>
+        <h1>Visit Our Coffeehouse</h1>
+        <p>Step inside our warm walnut storefront for morning espresso, slow-baked pastries, and sunlit window seating.</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="split-grid align-start">
+            <div>
+                <div class="editorial-frame" style="margin-bottom:26px;">
+                    <img src="{% static 'cafe/images/location_storefront.jpg' %}" alt="Hearth and Crumb rustic vintage-modern cafe storefront at golden hour">
+                </div>
+
+                <div class="panel-card">
+                    <span class="eyebrow plain" style="color:var(--caramel-deep);">Street Address</span>
+                    <h3 style="margin-bottom:8px;">HEARTH &amp; CRUMB Flagship</h3>
+                    <p style="font-size:1rem; color:var(--text-primary); font-weight:500;">
+                        {{ cafe_info.address_line1 }}<br>
+                        {{ cafe_info.address_line2 }}<br>
+                        {{ cafe_info.city }}, {{ cafe_info.state }} — {{ cafe_info.pincode }}
+                    </p>
+
+                    <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:20px;">
+                        <a href="{{ cafe_info.google_directions_url }}" target="_blank" rel="noopener" class="btn btn-primary">
+                            Get Directions &rarr;
+                        </a>
+                        <a href="{% url 'contact' %}" class="btn btn-outline">Contact Café</a>
+                    </div>
+
+                    <div class="placeholder-notice">
+                        <strong>Editable Location Details:</strong> Replace the placeholder address, phone number, opening hours, and map coordinates (<code>map_lat</code>, <code>map_lng</code>) inside <code>cafe/site_config.py</code>.
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <div class="map-frame">
+                    <iframe
+                        src="{{ cafe_info.google_maps_embed_url }}"
+                        loading="lazy"
+                        allowfullscreen
+                        referrerpolicy="no-referrer-when-downgrade"
+                        title="HEARTH & CRUMB Google Map Location">
+                    </iframe>
+                </div>
+
+                <div class="panel-card mt-3">
+                    <span class="eyebrow plain" style="color:var(--caramel-deep);">Opening Hours</span>
+                    <h3 style="margin-bottom:4px;">When the Hearth Is Warm</h3>
+                    <table class="hours-table">
+                        {% for row in cafe_info.opening_hours %}
+                            <tr>
+                                <td>
+                                    <strong>{{ row.days }}</strong>
+                                    <small>{{ row.note }}</small>
+                                </td>
+                                <td class="time">{{ row.hours }}</td>
+                            </tr>
+                        {% endfor %}
+                    </table>
+                </div>
+
+                <div class="form-grid-2 mt-3">
+                    <div class="info-tile mb-0">
+                        <div>
+                            <strong>Parking</strong>
+                            <span style="font-size:0.88rem; color:var(--text-secondary);">{{ cafe_info.parking_note }}</span>
+                        </div>
+                    </div>
+                    <div class="info-tile mb-0">
+                        <div>
+                            <strong>Accessibility</strong>
+                            <span style="font-size:0.88rem; color:var(--text-secondary);">{{ cafe_info.accessibility_note }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

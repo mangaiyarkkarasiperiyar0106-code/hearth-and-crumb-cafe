@@ -1,0 +1,58 @@
+{% extends 'cafe/base.html' %}
+
+{% block title %}Order History — HEARTH &amp; CRUMB{% endblock %}
+
+{% block content %}
+<section class="page-banner wood-texture">
+    <div class="container">
+        <span class="eyebrow light">Member Account</span>
+        <h1>Your Order History</h1>
+        <p>Every brew and bake you have enjoyed at HEARTH &amp; CRUMB, ready to view or reorder in one click.</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container" style="max-width:960px;">
+        {% if orders %}
+            {% for order in orders %}
+                <article class="order-card">
+                    <div class="order-header">
+                        <div>
+                            <h3 class="mb-0">{{ order.order_number }}</h3>
+                            <span style="font-size:0.84rem; color:var(--text-muted);">
+                                {{ order.created_at|date:"d M Y, h:i A" }} &middot; {{ order.get_fulfillment_type_display }}
+                            </span>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:12px;">
+                            <span class="badge {% if order.status == 'completed' %}badge-sage{% elif order.status == 'cancelled' %}badge-rust{% else %}badge-caramel{% endif %}">
+                                {{ order.get_status_display }}
+                            </span>
+                            <div class="price">₹{{ order.total_amount|floatformat:2 }}</div>
+                        </div>
+                    </div>
+
+                    <div class="order-items-chips">
+                        {% for item in order.items.all %}
+                            <span class="order-chip">{{ item.quantity }}&times; {{ item.item_name }}</span>
+                        {% endfor %}
+                    </div>
+
+                    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                        <a href="{% url 'order_detail' order.order_number %}" class="btn btn-outline btn-sm">View Receipt</a>
+                        <form method="POST" action="{% url 'reorder' order.order_number %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-dark btn-sm">Reorder Items</button>
+                        </form>
+                    </div>
+                </article>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state">
+                <h3>No Orders Yet</h3>
+                <p>Once you place your first HEARTH &amp; CRUMB order, your receipts and reorder shortcuts will appear here.</p>
+                <a href="{% url 'menu' %}" class="btn btn-primary mt-2">Explore Menu</a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

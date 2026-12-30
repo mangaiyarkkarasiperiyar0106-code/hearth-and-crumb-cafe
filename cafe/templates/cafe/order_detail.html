@@ -1,0 +1,86 @@
+{% extends 'cafe/base.html' %}
+
+{% block title %}Order {{ order.order_number }} — HEARTH &amp; CRUMB{% endblock %}
+
+{% block content %}
+<section class="page-banner wood-texture">
+    <div class="container">
+        <span class="eyebrow light">Order Receipt</span>
+        <h1>Order {{ order.order_number }}</h1>
+        <p>Placed on {{ order.created_at|date:"d M Y, h:i A" }} &middot; {{ order.get_status_display }}</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container" style="max-width:780px;">
+        <div class="panel-card">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:16px; padding-bottom:18px; border-bottom:1.5px solid var(--border-warm); margin-bottom:20px;">
+                <div>
+                    <span class="badge badge-sage">{{ order.get_status_display }}</span>
+                    <h2 style="margin:10px 0 4px;">Thank You, {{ order.customer_name }}!</h2>
+                    <p class="mb-0">Our roasters and bakers are getting your order ready.</p>
+                </div>
+                <div style="text-align:right; font-size:0.88rem; color:var(--text-secondary);">
+                    <strong>{{ order.get_fulfillment_type_display }}</strong><br>
+                    {{ order.get_payment_method_display }}<br>
+                    {{ order.phone }}
+                </div>
+            </div>
+
+            {% if order.fulfillment_type == 'delivery' and order.address %}
+                <div class="info-tile" style="margin-bottom:20px;">
+                    <div>
+                        <strong>Delivery Address</strong>
+                        <span>{{ order.address }}, {{ order.city }} — {{ order.pincode }}</span>
+                    </div>
+                </div>
+            {% endif %}
+
+            {% if order.notes %}
+                <div class="placeholder-notice" style="margin-top:0; margin-bottom:20px;">
+                    <strong>Special Instructions:</strong> {{ order.notes }}
+                </div>
+            {% endif %}
+
+            <h3 style="margin-bottom:12px;">Order Items</h3>
+            <table style="width:100%; border-collapse:collapse; margin-bottom:18px;">
+                <thead>
+                    <tr style="border-bottom:1px solid var(--border-warm); text-align:left; font-size:0.8rem; text-transform:uppercase; color:var(--text-muted);">
+                        <th style="padding:8px 0;">Item</th>
+                        <th style="padding:8px 0; text-align:center;">Qty</th>
+                        <th style="padding:8px 0; text-align:right;">Price</th>
+                        <th style="padding:8px 0; text-align:right;">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in order.items.all %}
+                        <tr style="border-bottom:1px solid var(--border-subtle); font-size:0.93rem;">
+                            <td style="padding:12px 0; font-weight:500; color:var(--wood-dark);">{{ item.item_name }}</td>
+                            <td style="padding:12px 0; text-align:center;">{{ item.quantity }}</td>
+                            <td style="padding:12px 0; text-align:right;">₹{{ item.unit_price|floatformat:2 }}</td>
+                            <td style="padding:12px 0; text-align:right; font-weight:600;">₹{{ item.line_total|floatformat:2 }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <div class="summary-row"><span>Subtotal</span><span>₹{{ order.subtotal|floatformat:2 }}</span></div>
+            {% if order.discount_amount > 0 %}
+                <div class="summary-row discount"><span>Discount ({{ order.promo_code }})</span><span>&minus;₹{{ order.discount_amount|floatformat:2 }}</span></div>
+            {% endif %}
+            <div class="summary-row"><span>GST (5%)</span><span>₹{{ order.tax_amount|floatformat:2 }}</span></div>
+            <div class="summary-row"><span>Delivery Fee</span><span>{% if order.delivery_fee == 0 %}FREE{% else %}₹{{ order.delivery_fee|floatformat:2 }}{% endif %}</span></div>
+            <div class="summary-row total"><span>Grand Total</span><span>₹{{ order.total_amount|floatformat:2 }}</span></div>
+
+            <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:26px;">
+                <form method="POST" action="{% url 'reorder' order.order_number %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-primary">Reorder These Items</button>
+                </form>
+                <a href="{% url 'order_history' %}" class="btn btn-outline">All Orders</a>
+                <a href="{% url 'menu' %}" class="btn btn-outline">Back to Menu</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends 'cafe/base.html' %}
+
+{% block title %}Dashboard — HEARTH &amp; CRUMB{% endblock %}
+
+{% block content %}
+<section class="auth-section cream-grain">
+    <div class="auth-card wide">
+        <div class="auth-logo-wrap">
+            <span class="badge badge-caramel">Member Dashboard</span>
+        </div>
+        <h2>Welcome, {{ request.user.username }}!</h2>
+        <p class="auth-subtitle">Email: {{ request.user.email }}</p>
+
+        <div class="dashboard-grid">
+            <a href="{% url 'order_history' %}" class="dash-tile">
+                <strong>Order History</strong>
+                <span>Track orders, view receipts &amp; reorder in one click.</span>
+            </a>
+            <a href="{% url 'cart' %}" class="dash-tile">
+                <strong>Shopping Cart ({{ cart_count }})</strong>
+                <span>Review items and apply promo codes like HEARTH20.</span>
+            </a>
+            <a href="{% url 'menu' %}" class="dash-tile">
+                <strong>Browse Full Menu</strong>
+                <span>Explore 24 coffees, cookies, cakes, pastries &amp; snacks.</span>
+            </a>
+            <a href="{% url 'reviews' %}" class="dash-tile">
+                <strong>Share a Review</strong>
+                <span>Tell fellow guests about your favorite brew or bake.</span>
+            </a>
+        </div>
+
+        <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin-top:22px;">
+            <a href="{% url 'home' %}" class="btn btn-outline">Back to Café Home</a>
+            <a href="{% url 'logout' %}" class="btn btn-dark" style="background:var(--rust);">Logout</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,105 @@
+{% extends 'cafe/base.html' %}
+{% load static %}
+
+{% block title %}About Us — HEARTH &amp; CRUMB{% endblock %}
+
+{% block content %}
+<section class="page-banner wood-texture">
+    <div class="container">
+        <span class="eyebrow light">Our Story</span>
+        <h1>Where Warm Wood Meets Slow Craft</h1>
+        <p>Rooted in patience, honest butter, shade-grown Indian coffee, and the quiet comfort of a neighborhood table.</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="split-grid">
+            <div class="editorial-frame">
+                <img src="{% static 'cafe/images/about_cafe_interior.jpg' %}" alt="Warm rustic Hearth and Crumb cafe interior with reclaimed wood counters and brass pendant lights">
+            </div>
+            <div>
+                <span class="eyebrow plain" style="color:var(--caramel-deep);">Born From a Shared Table</span>
+                <h2>A Modern Café With a Vintage Soul</h2>
+                <p class="lead">
+                    HEARTH &amp; CRUMB began with a simple belief: coffee should never feel rushed, and bread
+                    should still smell faintly warm when you tear it open.
+                </p>
+                <p>
+                    We paired reclaimed walnut timbers, soft cream plaster walls, and softly glowing brass fixtures
+                    with precision espresso extraction and long-fermented doughs. Every bean is sourced from small
+                    shade-grown estates in Chikmagalur, roasted in disciplined micro-batches for balanced caramel,
+                    cocoa, and stone-fruit sweetness.
+                </p>
+                <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:24px;">
+                    <a href="{% url 'menu' %}" class="btn btn-primary">Explore Our Craft</a>
+                    <a href="{% url 'location' %}" class="btn btn-outline">Find Our Café</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section-sm cream-grain">
+    <div class="container">
+        <div class="stats-strip">
+            <div class="stat-card">
+                <div class="stat-num">4:30 AM</div>
+                <p class="mb-0">Ovens lit every morning for dawn-fresh croissants &amp; cookies</p>
+            </div>
+            <div class="stat-card">
+                <div class="stat-num">18 hrs</div>
+                <p class="mb-0">Slow cold-brew extraction for silky, low-acid botanical balance</p>
+            </div>
+            <div class="stat-card">
+                <div class="stat-num">100%</div>
+                <p class="mb-0">Cultured butter, single-origin cocoa &amp; natural vanilla bean</p>
+            </div>
+            <div class="stat-card">
+                <div class="stat-num">24+</div>
+                <p class="mb-0">Unique handcrafted drinks, cakes, pastries &amp; savory melts</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="split-grid">
+            <div>
+                <span class="eyebrow plain" style="color:var(--caramel-deep);">Small-Batch Bakehouse</span>
+                <h2>Hand-Laminated Layers &amp; Honest Flour</h2>
+                <p>
+                    Our pastry bench runs on cool mornings, patient proofing, and stone-milled flour. Croissant dough
+                    takes three full days from mixing to bake so every bite shatters into delicate golden honeycomb layers.
+                </p>
+                <p>
+                    Beside the ovens, our bakers fold brown butter, dark 70% couverture chunks, toasted Kashmiri walnuts,
+                    and flaky sea salt into every cookie tray pulled throughout the day.
+                </p>
+            </div>
+            <div class="editorial-frame">
+                <img src="{% static 'cafe/images/about_roasting.jpg' %}" alt="Artisan baker dusting flour over fresh sourdough loaves and laminated pastries">
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section cream-grain">
+    <div class="container">
+        <div class="section-header">
+            <span class="eyebrow">Milestones</span>
+            <h2>Our Journey So Far</h2>
+        </div>
+        <div class="timeline-grid">
+            {% for m in milestones %}
+                <div class="timeline-card">
+                    <div class="timeline-year">{{ m.year }}</div>
+                    <h4>{{ m.title }}</h4>
+                    <p style="font-size:0.9rem; margin:0;">{{ m.desc }}</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

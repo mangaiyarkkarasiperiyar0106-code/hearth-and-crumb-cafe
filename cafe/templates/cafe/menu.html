@@ -1,0 +1,142 @@
+{% extends 'cafe/base.html' %}
+{% load static %}
+
+{% block title %}Menu — HEARTH &amp; CRUMB{% endblock %}
+
+{% block content %}
+<section class="page-banner wood-texture">
+    <div class="container">
+        <span class="eyebrow light">Curated in INR (₹)</span>
+        <h1>The Hearth &amp; Crumb Menu</h1>
+        <p>Twenty-four handcrafted coffees, chilled brews, warm cookies, cakes, pastries, brownies, desserts, and sourdough snacks — each freshly made to order.</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <!-- Toolbar: Search, Sort, Category Filter -->
+        <div class="menu-toolbar">
+            <form method="GET" action="{% url 'menu' %}" class="menu-search-row">
+                {% if selected_category and selected_category != 'all' %}
+                    <input type="hidden" name="category" value="{{ selected_category }}">
+                {% endif %}
+                <div class="search-input-wrap">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <input type="text" name="q" value="{{ search_query }}" placeholder="Search coffee, cookies, tiramisu, sourdough...">
+                </div>
+                <select name="sort" class="sort-select" onchange="this.form.submit()">
+                    <option value="default" {% if sort_by == 'default' %}selected{% endif %}>Sort: By Category</option>
+                    <option value="price_asc" {% if sort_by == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+                    <option value="price_desc" {% if sort_by == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+                </select>
+                <button type="submit" class="btn btn-dark btn-sm">Apply</button>
+                {% if search_query or selected_category != 'all' or sort_by != 'default' %}
+                    <a href="{% url 'menu' %}" class="btn btn-outline btn-sm">Reset</a>
+                {% endif %}
+            </form>
+
+            <div class="category-pills">
+                <a href="{% url 'menu' %}" class="cat-pill {% if selected_category == 'all' %}active{% endif %}">All Items</a>
+                {% for cat in categories %}
+                    <a href="{% url 'menu' %}?category={{ cat.slug }}{% if search_query %}&q={{ search_query }}{% endif %}{% if sort_by != 'default' %}&sort={{ sort_by }}{% endif %}" class="cat-pill {% if selected_category == cat.slug %}active{% endif %}">
+                        {{ cat.name }}
+                    </a>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Menu Items -->
+        {% if grouped_menu %}
+            {% for cat, cat_items in grouped_menu %}
+                <div class="category-block" id="{{ cat.slug }}">
+                    <div class="category-heading">
+                        <h2>{{ cat.name }}</h2>
+                        <p>{{ cat.description }}</p>
+                    </div>
+                    <div class="cards-grid-3">
+                        {% for item in cat_items %}
+                            <article class="food-card">
+                                <div class="food-img-wrap">
+                                    <img src="{% static item.image %}" alt="{{ item.name }}" loading="lazy">
+                                    {% if item.badge %}
+                                        <span class="food-img-badge">{{ item.badge }}</span>
+                                    {% endif %}
+                                    {% if item.is_veg %}
+                                        <span class="veg-dot" title="Vegetarian"></span>
+                                    {% endif %}
+                                </div>
+                                <div class="food-body">
+                                    <div class="food-meta-row">
+                                        <span>{{ item.category.name }}</span>
+                                        <span>{{ item.prep_time_mins }} min</span>
+                                    </div>
+                                    <h3>{{ item.name }}</h3>
+                                    <p class="food-desc">{{ item.description }}</p>
+                                    <div class="food-footer">
+                                        <div class="price">₹{{ item.price|floatformat:0 }}</div>
+                                        <form method="POST" action="{% url 'cart_add' item.id %}" class="ajax-cart-form">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-dark btn-sm">Add to Cart</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </article>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endfor %}
+        {% elif items %}
+            <div class="cards-grid-3">
+                {% for item in items %}
+                    <article class="food-card">
+                        <div class="food-img-wrap">
+                            <img src="{% static item.image %}" alt="{{ item.name }}" loading="lazy">
+                            {% if item.badge %}
+                                <span class="food-img-badge">{{ item.badge }}</span>
+                            {% endif %}
+                            {% if item.is_veg %}
+                                <span class="veg-dot" title="Vegetarian"></span>
+                            {% endif %}
+                        </div>
+                        <div class="food-body">
+                            <div class="food-meta-row">
+                                <span>{{ item.category.name }}</span>
+                                <span>{{ item.prep_time_mins }} min</span>
+                            </div>
+                            <h3>{{ item.name }}</h3>
+                            <p class="food-desc">{{ item.description }}</p>
+                            <div class="food-footer">
+                                <div class="price">₹{{ item.price|floatformat:0 }}</div>
+                                <form method="POST" action="{% url 'cart_add' item.id %}" class="ajax-cart-form">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-dark btn-sm">Add to Cart</button>
+                                </form>
+                            </div>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <h3>No dishes matched "{{ search_query }}"</h3>
+                <p>Try browsing all categories or searching for coffee, cookie, cake, or sourdough.</p>
+                <a href="{% url 'menu' %}" class="btn btn-primary btn-sm mt-2">View Full Menu</a>
+            </div>
+        {% endif %}
+
+        <!-- Promo reminder -->
+        <div class="promo-banner-strip wood-texture mt-4">
+            <div>
+                <h3>Ready to Enjoy Something Warm?</h3>
+                <p>Tap a promo code to copy it and paste it inside your Shopping Cart before checkout.</p>
+            </div>
+            <div class="promo-pills-inline">
+                {% for code, info in promo_codes.items %}
+                    <button type="button" class="promo-pill-btn" onclick="copyPromoCode('{{ code }}')">{{ code }} &middot; {{ info.percent }}%</button>
+                {% endfor %}
+                <a href="{% url 'cart' %}" class="btn btn-primary btn-sm">Open Cart ({{ cart_count }})</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

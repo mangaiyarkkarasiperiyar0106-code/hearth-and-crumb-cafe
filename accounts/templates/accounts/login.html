@@ -1,0 +1,49 @@
+{% extends 'cafe/base.html' %}
+{% load static %}
+
+{% block title %}Login — HEARTH &amp; CRUMB{% endblock %}
+
+{% block content %}
+<section class="auth-section cream-grain">
+    <div class="auth-card">
+        <div class="auth-logo-wrap">
+            <span class="brand-mark" style="width:52px; height:52px;" aria-hidden="true">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 11h11v4.5A4.5 4.5 0 0 1 11.5 20h-2A4.5 4.5 0 0 1 5 15.5V11z"/>
+                    <path d="M16 12h2a2.2 2.2 0 0 1 0 4.4h-2"/>
+                    <path d="M4 20h15"/>
+                </svg>
+            </span>
+        </div>
+        <h2>Welcome Back</h2>
+        <p class="auth-subtitle">Sign in to access your order history, saved checkout &amp; café rewards.</p>
+
+        {% if messages %}
+            {% for message in messages %}
+                <p class="msg {{ message.tags }}">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST" action="{% url 'login' %}" onsubmit="return validateLoginForm()">
+            {% csrf_token %}
+            <div class="field">
+                <label for="login-username">Username</label>
+                <input type="text" name="username" id="login-username" placeholder="Enter username" required>
+            </div>
+            <div class="field">
+                <label for="login-password">Password</label>
+                <input type="password" name="password" id="login-password" placeholder="Enter password" required>
+                <label class="show-pass">
+                    <input type="checkbox" onclick="togglePassword('login-password')"> Show Password
+                </label>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block mt-2">Login</button>
+        </form>
+
+        <p style="text-align:center; font-size:0.88rem; margin-top:20px; margin-bottom:0;">
+            Don't have an account? <a href="{% url 'register' %}" style="color:var(--caramel-deep); font-weight:600;">Register here</a>
+        </p>
+    </div>
+</section>
+<script src="{% static 'accounts/script.js' %}"></script>
+{% endblock %}

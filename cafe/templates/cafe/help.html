@@ -1,0 +1,52 @@
+{% extends 'cafe/base.html' %}
+{% load static %}
+
+{% block title %}Help &amp; FAQs — HEARTH &amp; CRUMB{% endblock %}
+
+{% block content %}
+<section class="page-banner wood-texture">
+    <div class="container">
+        <span class="eyebrow light">Guest Support</span>
+        <h1>Help &amp; Frequently Asked Questions</h1>
+        <p>Everything you need to know about ordering, promo codes, custom bakes, dietary notes, and your account.</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="split-grid align-start" style="grid-template-columns: 0.78fr 1.22fr;">
+            <div>
+                <div class="editorial-frame" style="margin-bottom:24px;">
+                    <img src="{% static 'cafe/images/help_cozy_corner.jpg' %}" alt="Cozy rustic cafe reading corner with ceramic mug and warm morning light">
+                </div>
+
+                <div class="panel-card">
+                    <h3>Still Need a Hand?</h3>
+                    <p style="font-size:0.92rem;">Our café team is happy to help with order updates, allergen checks, or custom cake bookings.</p>
+                    <a href="{% url 'contact' %}" class="btn btn-primary btn-block mt-2">Message Support</a>
+                    <div style="margin-top:16px; font-size:0.86rem; color:var(--text-muted); text-align:center;">
+                        {{ cafe_info.phone_display }}<br>{{ cafe_info.hours_short }}
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                {% for group in faqs %}
+                    <div class="faq-group">
+                        <span class="eyebrow plain" style="color:var(--caramel-deep);">{{ group.category }}</span>
+                        {% for faq in group.items %}
+                            <div class="faq-item {% if forloop.parentloop.first and forloop.first %}open{% endif %}">
+                                <button type="button" class="faq-question">
+                                    <span>{{ faq.q }}</span>
+                                    <span class="plus" aria-hidden="true">+</span>
+                                </button>
+                                <div class="faq-answer">{{ faq.a }}</div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,161 @@
+{% extends 'cafe/base.html' %}
+{% load static %}
+
+{% block title %}Checkout — HEARTH &amp; CRUMB{% endblock %}
+
+{% block content %}
+<section class="page-banner wood-texture">
+    <div class="container">
+        <span class="eyebrow light">Secure Checkout</span>
+        <h1>Complete Your Order</h1>
+        <p>Freshly prepared the moment you confirm — saved directly to your HEARTH &amp; CRUMB order history.</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <form method="POST" action="{% url 'checkout' %}" class="cart-layout">
+            {% csrf_token %}
+            <div class="panel-card">
+                <h3 style="margin-bottom:16px;">1. Fulfillment Method</h3>
+                <div class="option-cards">
+                    <div class="option-card">
+                        <input type="radio" id="f-delivery" name="fulfillment_type" value="delivery" checked>
+                        <label for="f-delivery">
+                            <span>Home Delivery</span>
+                            <small style="font-weight:400; color:var(--text-muted);">Free ₹{{ free_delivery_threshold }}+</small>
+                        </label>
+                    </div>
+                    <div class="option-card">
+                        <input type="radio" id="f-pickup" name="fulfillment_type" value="pickup">
+                        <label for="f-pickup">
+                            <span>Café Pickup</span>
+                            <small style="font-weight:400; color:var(--text-muted);">Always Free</small>
+                        </label>
+                    </div>
+                    <div class="option-card">
+                        <input type="radio" id="f-dine" name="fulfillment_type" value="dine_in">
+                        <label for="f-dine">
+                            <span>Dine-In Ready</span>
+                            <small style="font-weight:400; color:var(--text-muted);">Warm on arrival</small>
+                        </label>
+                    </div>
+                </div>
+
+                <h3 style="margin:24px 0 14px;">2. Contact Details</h3>
+                <div class="form-grid-2">
+                    <div class="field">
+                        <label for="chk-name">Full Name *</label>
+                        <input type="text" id="chk-name" name="customer_name" value="{{ request.user.get_full_name|default:request.user.username }}" required>
+                    </div>
+                    <div class="field">
+                        <label for="chk-email">Email *</label>
+                        <input type="email" id="chk-email" name="email" value="{{ request.user.email }}" required>
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="chk-phone">Phone Number *</label>
+                    <input type="text" id="chk-phone" name="phone" placeholder="+91 98765 43210" required>
+                </div>
+
+                <div id="delivery-address-fields">
+                    <h3 style="margin:24px 0 14px;">3. Delivery Address</h3>
+                    <div class="field">
+                        <label for="chk-address">Street Address &amp; Landmark *</label>
+                        <textarea id="chk-address" name="address" style="min-height:80px;" placeholder="Flat / House No., Street, Landmark"></textarea>
+                    </div>
+                    <div class="form-grid-2">
+                        <div class="field">
+                            <label for="chk-city">City *</label>
+                            <input type="text" id="chk-city" name="city" placeholder="City">
+                        </div>
+                        <div class="field">
+                            <label for="chk-pin">PIN Code *</label>
+                            <input type="text" id="chk-pin" name="pincode" placeholder="560001">
+                        </div>
+                    </div>
+                </div>
+
+                <h3 style="margin:24px 0 14px;">4. Payment Preference</h3>
+                <div class="option-cards">
+                    <div class="option-card">
+                        <input type="radio" id="p-upi" name="payment_method" value="upi" checked>
+                        <label for="p-upi">
+                            <span>UPI / QR</span>
+                            <small style="font-weight:400; color:var(--text-muted);">GPay / PhonePe</small>
+                        </label>
+                    </div>
+                    <div class="option-card">
+                        <input type="radio" id="p-card" name="payment_method" value="card">
+                        <label for="p-card">
+                            <span>Card</span>
+                            <small style="font-weight:400; color:var(--text-muted);">Debit / Credit</small>
+                        </label>
+                    </div>
+                    <div class="option-card">
+                        <input type="radio" id="p-cod" name="payment_method" value="cod">
+                        <label for="p-cod">
+                            <span>Cash / Counter</span>
+                            <small style="font-weight:400; color:var(--text-muted);">Pay on receipt</small>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="chk-notes">Special Instructions (Optional)</label>
+                    <input type="text" id="chk-notes" name="notes" placeholder="e.g. Oat milk, less sweet, extra napkins, eggless request">
+                </div>
+
+                <div class="placeholder-notice" style="margin-top:0; margin-bottom:20px;">
+                    <strong>Demo Checkout Mode:</strong> No real card is charged. Confirming places an order record in your MySQL database immediately.
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">Place Order &middot; ₹{{ summary.grand_total|floatformat:2 }}</button>
+            </div>
+
+            <aside class="panel-card" style="position:sticky; top:96px;">
+                <h3>Your Order ({{ summary.total_qty }})</h3>
+                <div style="margin-bottom:14px;">
+                    {% for row in summary.rows %}
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--border-subtle); font-size:0.9rem;">
+                            <div style="display:flex; align-items:center; gap:10px;">
+                                <img src="{% static row.item.image %}" alt="{{ row.item.name }}" style="width:46px; height:46px; object-fit:cover; border-radius:6px;">
+                                <div>
+                                    <strong style="display:block; color:var(--wood-dark);">{{ row.item.name }}</strong>
+                                    <small style="color:var(--text-muted);">Qty {{ row.quantity }}</small>
+                                </div>
+                            </div>
+                            <span>₹{{ row.line_total|floatformat:0 }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <div class="summary-row">
+                    <span>Subtotal</span>
+                    <span>₹{{ summary.subtotal|floatformat:2 }}</span>
+                </div>
+                {% if summary.discount_amount > 0 %}
+                    <div class="summary-row discount">
+                        <span>Discount ({{ summary.promo_code }})</span>
+                        <span>&minus;₹{{ summary.discount_amount|floatformat:2 }}</span>
+                    </div>
+                {% endif %}
+                <div class="summary-row">
+                    <span>GST (5%)</span>
+                    <span>₹{{ summary.tax_amount|floatformat:2 }}</span>
+                </div>
+                <div class="summary-row">
+                    <span>Delivery Fee</span>
+                    <span>{% if summary.delivery_fee == 0 %}FREE{% else %}₹{{ summary.delivery_fee|floatformat:2 }}{% endif %}</span>
+                </div>
+                <div class="summary-row total">
+                    <span>Total Payable</span>
+                    <span>₹{{ summary.grand_total|floatformat:2 }}</span>
+                </div>
+
+                <a href="{% url 'cart' %}" class="btn btn-outline btn-sm btn-block mt-3">Edit Cart</a>
+            </aside>
+        </form>
+    </div>
+</section>
+{% endblock %}

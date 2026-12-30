@@ -1,0 +1,270 @@
+{% extends 'cafe/base.html' %}
+{% load static %}
+
+{% block title %}HEARTH &amp; CRUMB — Artisan Coffeehouse &amp; Bakery{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+    <img src="{% static 'cafe/images/hero_coffee_cookies.jpg' %}" alt="Steaming latte art coffee alongside warm chocolate chip cookies on weathered oak table" class="hero-bg">
+    <div class="hero-scrim"></div>
+    <div class="container">
+        <div class="hero-content">
+            <div class="hero-crest">
+                <span class="dot" aria-hidden="true">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2c2 3 5 5.5 5 9a5 5 0 1 1-10 0c0-3.5 3-6 5-9z"/>
+                    </svg>
+                </span>
+                <span>Est. 2018 &middot; Small-Batch Roastery &amp; Hearth</span>
+            </div>
+
+            <h1>Warm pours, <em>crisp crusts</em> &amp; slow mornings.</h1>
+            <p>
+                Welcome to <strong>HEARTH &amp; CRUMB</strong> — a rustic neighborhood coffeehouse crafting
+                single-estate Indian espresso, brown-butter sea salt cookies, and laminated pastries baked fresh at dawn.
+            </p>
+
+            <div class="hero-ctas">
+                <a href="{% url 'menu' %}" class="btn btn-primary">Explore the Menu</a>
+                <a href="{% url 'location' %}" class="btn btn-outline-light">Visit Our Café</a>
+            </div>
+
+            <div class="hero-meta">
+                <span class="hero-meta-item">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D69C62" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+                    {{ cafe_info.hours_short }}
+                </span>
+                <span class="hero-meta-item">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D69C62" stroke-width="1.8"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    {{ avg_rating }} Rating ({{ review_count }} Guest Reviews)
+                </span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Trust Ribbon -->
+<section class="trust-ribbon">
+    <div class="container">
+        <div class="trust-grid">
+            <div class="trust-item">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/></svg>
+                <span>Chikmagalur Single-Estate</span>
+            </div>
+            <div class="trust-item">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83"/></svg>
+                <span>Baked Fresh at 4:30 AM</span>
+            </div>
+            <div class="trust-item">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                <span>Free Delivery Above ₹600</span>
+            </div>
+            <div class="trust-item">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                <span>Cultured Butter &amp; Real Cocoa</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Discounts & Offers -->
+<section class="section cream-grain">
+    <div class="container">
+        <div class="section-header">
+            <span class="eyebrow">Seasonal Offers</span>
+            <h2>Crafted Discounts &amp; Morning Pairings</h2>
+            <p class="lead">Tap any code below to copy it, then apply it inside your cart for instant savings in INR.</p>
+        </div>
+
+        <div class="offers-grid">
+            {% for offer in offers %}
+                <article class="offer-card">
+                    <div class="offer-img-wrap">
+                        <img src="{% static offer.image %}" alt="{{ offer.title }}">
+                    </div>
+                    <div class="offer-body">
+                        <span class="badge badge-caramel">{{ offer.badge_label }}</span>
+                        <h3 class="mt-2">{{ offer.title }}</h3>
+                        <p style="font-size:0.9rem;">{{ offer.description }}</p>
+                        <small style="color:var(--text-muted); font-size:0.78rem;">{{ offer.valid_until }}</small>
+                        <div class="promo-copy-row">
+                            <button type="button" class="promo-code-chip" onclick="copyPromoCode('{{ offer.code }}')">
+                                {{ offer.code }}
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                            </button>
+                            <a href="{% url 'menu' %}" class="btn btn-dark btn-sm">Shop Menu</a>
+                        </div>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+
+        <div class="promo-banner-strip wood-texture">
+            <div>
+                <h3>Unlock 20% Off Your Hearth Table Spread</h3>
+                <p>Orders of ₹500 or more qualify automatically when you enter your welcome promo code at cart.</p>
+            </div>
+            <div class="promo-pills-inline">
+                {% for code, info in promo_codes.items %}
+                    <button type="button" class="promo-pill-btn" onclick="copyPromoCode('{{ code }}')">
+                        {{ code }} &middot; {{ info.percent }}% OFF
+                    </button>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Foods (Unique Home-Exclusive Signatures) -->
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <span class="eyebrow">Featured From the Hearth</span>
+            <h2>Signature Bakes &amp; Tasting Flights</h2>
+            <p class="lead">Four daily highlights showcased exclusively on our front table — add them straight to your cart.</p>
+        </div>
+
+        <div class="cards-grid-4">
+            {% for item in featured_items %}
+                <article class="food-card">
+                    <div class="food-img-wrap">
+                        <img src="{% static item.image %}" alt="{{ item.name }}">
+                        {% if item.badge %}
+                            <span class="food-img-badge">{{ item.badge }}</span>
+                        {% endif %}
+                        {% if item.is_veg %}
+                            <span class="veg-dot" title="Vegetarian"></span>
+                        {% endif %}
+                    </div>
+                    <div class="food-body">
+                        <div class="food-meta-row">
+                            <span>House Special</span>
+                            <span>{{ item.prep_time_mins }} min</span>
+                        </div>
+                        <h3>{{ item.name }}</h3>
+                        <p class="food-desc">{{ item.description }}</p>
+                        <div class="food-footer">
+                            <div class="price">₹{{ item.price|floatformat:0 }}</div>
+                            <form method="POST" action="{% url 'cart_add' item.id %}" class="ajax-cart-form">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-dark btn-sm">Add to Cart</button>
+                            </form>
+                        </div>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+
+        <div class="text-center mt-4">
+            <a href="{% url 'menu' %}" class="btn btn-outline">View Full 24-Item Menu &rarr;</a>
+        </div>
+    </div>
+</section>
+
+<!-- Special Services -->
+<section class="section cream-grain">
+    <div class="container">
+        <div class="services-layout">
+            <div class="editorial-frame">
+                <img src="{% static 'cafe/images/service_catering.jpg' %}" alt="Rustic wooden cafe catering and dessert spread with tiered pastries and espresso carafe">
+                <div class="editorial-caption">
+                    <span>Bespoke Catering &amp; Espresso Bars</span>
+                    <a href="{% url 'contact' %}" style="color:#D69C62; font-weight:600;">Inquire &rarr;</a>
+                </div>
+            </div>
+
+            <div>
+                <div class="section-header left" style="margin-bottom:28px;">
+                    <span class="eyebrow plain" style="color:var(--caramel-deep);">Special Services</span>
+                    <h2>More Than a Morning Cup</h2>
+                    <p class="lead">From intimate celebrations to weekday office brew drops, our bakery brings rustic hospitality to your gathering.</p>
+                </div>
+
+                <div class="services-grid">
+                    {% for s in services %}
+                        <div class="service-card">
+                            <div class="service-icon" aria-hidden="true">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                    {% if s.icon == 'sparkles' %}
+                                        <path d="M12 3l1.9 5.8L20 10.7l-6.1 1.9L12 18.5l-1.9-5.9L4 10.7l6.1-1.9L12 3z"/>
+                                    {% elif s.icon == 'cake' %}
+                                        <path d="M4 20h16v-6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v6z"/><path d="M12 8V6"/><path d="M8 12V9h8v3"/>
+                                    {% elif s.icon == 'coffee' %}
+                                        <path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>
+                                    {% else %}
+                                        <circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+                                    {% endif %}
+                                </svg>
+                            </div>
+                            <h4>{{ s.title }}</h4>
+                            <p>{{ s.desc }}</p>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Customer Reviews -->
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <span class="eyebrow">Guest Notes</span>
+            <h2>Loved by Our Neighborhood</h2>
+            <p class="lead">Average rating of <strong>{{ avg_rating }} / 5</strong> across {{ review_count }} verified café guests.</p>
+        </div>
+
+        <div class="reviews-grid">
+            {% for review in reviews %}
+                <article class="review-card">
+                    <div class="review-quote-mark">&ldquo;</div>
+                    <div class="stars" aria-label="{{ review.rating }} out of 5 stars">
+                        {% for i in "12345" %}
+                            {% if forloop.counter <= review.rating %}&#9733;{% else %}<span class="empty">&#9733;</span>{% endif %}
+                        {% endfor %}
+                    </div>
+                    <h4>{{ review.title }}</h4>
+                    <p>{{ review.comment }}</p>
+                    <div class="review-author">
+                        <div>
+                            <strong>{{ review.customer_name }}</strong>
+                            <span>{{ review.created_at|date:"M Y" }}</span>
+                        </div>
+                        {% if review.favorite_item %}
+                            <span class="badge badge-caramel">{{ review.favorite_item }}</span>
+                        {% endif %}
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+
+        <div class="text-center mt-4">
+            <a href="{% url 'reviews' %}" class="btn btn-outline">Read All Reviews &amp; Share Yours</a>
+        </div>
+    </div>
+</section>
+
+<!-- Visit Us Teaser -->
+<section class="section-sm cream-grain">
+    <div class="container">
+        <div class="visit-strip">
+            <div>
+                <span class="eyebrow plain" style="color:var(--caramel-deep);">Find Our Doors</span>
+                <h3 style="margin-bottom:6px;">Come Share a Warm Table</h3>
+                <p class="mb-0">{{ cafe_info.full_address_display }}</p>
+            </div>
+            <div>
+                <strong style="display:block; color:var(--wood-dark); margin-bottom:4px;">Opening Hours</strong>
+                <span style="color:var(--text-secondary); font-size:0.92rem;">{{ cafe_info.hours_short }}</span>
+                <div style="font-size:0.84rem; color:var(--caramel-deep); margin-top:4px;">{{ cafe_info.phone_display }}</div>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <a href="{{ cafe_info.google_directions_url }}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Get Directions</a>
+                <a href="{% url 'location' %}" class="btn btn-outline btn-sm">Map &amp; Hours</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
